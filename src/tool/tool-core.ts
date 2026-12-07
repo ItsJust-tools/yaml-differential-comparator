@@ -1,4 +1,4 @@
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 
 /** A single difference entry between the two parsed documents. */
 export interface DiffEntry {
@@ -105,6 +105,11 @@ export const DEFAULT_STATE: ToolState = {
 
 /** Parse YAML text; returns data or a line-accurate error. */
 export function parseYaml(text: string): ParseOutcome {
+  // js-yaml v5 throws on empty/whitespace-only input, whereas v4 returned
+  // undefined; an empty document is a valid no-op for this tool.
+  if (text.trim() === '') {
+    return { ok: true, data: undefined };
+  }
   try {
     return { ok: true, data: yaml.load(text) };
   } catch (error) {
